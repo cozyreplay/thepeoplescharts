@@ -1,0 +1,6 @@
+# your charts and secret key: never commit these
+data/
+
+__pycache__/
+*.pyc
+.venv/

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "macros.html" import edition_picker %}
+{% block title %}{{ chart.name }} · {% endblock %}
+{% block content %}
+{{ edition_picker(chart, editions, edition, 'charts.chart') }}
+
+{% if queue %}
+<p class="notice">
+  {{ plural(queue|length, 'possible duplicate') }} may be splitting scores.
+  <a href="{{ url_for('charts.duplicates', chart_id=chart.id) }}">Review</a>
+</p>
+{% endif %}
+
+{% if result.rows %}
+<div class="toolbar">
+  <input type="search" data-filter="#chart-table" placeholder="Filter  ( / )" aria-label="Filter the chart">
+  <span class="spacer"></span>
+  {% if chart.pictures != 'none' and missing %}
+    <button type="button" id="find-pictures" data-url="{{ url_for('charts.next_picture', chart_id=chart.id, edition=edition.id) }}" data-pause="{{ pause }}">Find {{ plural(missing, 'picture') }}</button>
+  {% endif %}
+  <details class="menu">
+    <summary>Export</summary>
+    <div>
+      <button type="button" id="save-image" data-title="{{ chart.name }}" data-edition="{{ edition.label }}">Image (top 20)</button>
+      <a href="{{ url_for('charts.export', chart_id=chart.id, kind='html', edition=edition.id) }}">Web page</a>
+      <a href="{{ url_for('charts.export', chart_id=chart.id, kind='csv', edition=edition.id) }}">Spreadsheet (CSV)</a>
+      <a href="{{ url_for('charts.export', chart_id=chart.id, kind='txt', edition=edition.id) }}" target="_blank">Plain text</a>
+      <a href="{{ url_for('charts.export', chart_id=chart.id, kind='json') }}">Backup (whole chart)</a>
+    </div>
+  </details>
+</div>
+
+<table id="chart-table" class="chart-table">
+  <thead>
+    <tr><th class="num">#</th><th>Move</th><th>Item</th><th class="num">Last</th><th class="num">Peak</th><th class="num">Run</th><th class="num">Lists</th><th class="num">Score</th></tr>
+  </thead>
+  <tbody>
+    {% for row in result.rows %}
+    <tr data-rank="{{ row.rank }}" data-title="{{ row.title }}" data-creator="{{ row.creator }}" data-move="{{ movement_text(row) }}" data-movement="{{ row.movement }}">
+      <td class="num rank">{{ row.rank }}</td>
+      <td class="move {{ row.movement }}">{{ movement_text(row) }}</td>
+      <td>
+        <div class="item">
+          <img data-item="{{ row.id }}" alt="" loading="lazy" {% if row.image %}src="{{ row.image }}"{% else %}hidden{% endif %}>
+          <div>
+            <a href="{{ url_for('charts.item', chart_id=chart.id, item_id=row.id) }}">{{ row.title }}</a>
+            {% if row.creator %}<small>{{ row.creator }}</small>{% endif %}
+          </div>
+        </div>
+      </td>
+      <td class="num">{{ row.previous or '–' }}</td>
+      <td class="num">{{ row.peak }}</td>
+      <td class="num">{{ row.run }}</td>
+      <td class="num"><span title="{% for name, rank in row.ranks %}{{ name }}: #{{ rank }}&#10;{% endfor %}">{{ row.ranks|length }}</span></td>
+      <td class="num">{{ '%.3f'|format(row.score) }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% if result.dropped %}
+<p class="muted">Dropped off:
+  {% for row in result.dropped %}<a href="{{ url_for('charts.item', chart_id=chart.id, item_id=row.id) }}">{{ row.title }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+</p>
+{% endif %}
+{% else %}
+<div class="empty">
+  <p>This edition has no lists yet.</p>
+  <a class="button primary" href="{{ url_for('charts.lists', chart_id=chart.id, edition=edition.id) }}">Add lists</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "macros.html" import token %}
+{% block title %}Settings · {% endblock %}
+{% block content %}
+<section class="card narrow">
+  <form method="post">
+    {{ token(csrf) }}
+    <label for="name">Chart name</label>
+    <input id="name" name="name" value="{{ chart.name }}" maxlength="120" required>
+    <label for="scoring">Scoring</label>
+    <select id="scoring" name="scoring">
+      {% for key, rule in scoring.items() %}<option value="{{ key }}" {% if chart.scoring == key %}selected{% endif %}>{{ rule.label }}</option>{% endfor %}
+    </select>
+    {% for key, rule in scoring.items() %}<p class="muted"><strong>{{ rule.label }}:</strong> {{ rule.help }}</p>{% endfor %}
+    <label for="size">Chart length</label>
+    <input id="size" name="size" type="number" min="1" max="10000" value="{{ chart.size }}">
+    <label for="pictures">Pictures</label>
+    <select id="pictures" name="pictures">
+      {% for key, label in sources.items() %}<option value="{{ key }}" {% if chart.pictures == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <p class="muted">Finding pictures sends item names to the service you pick.</p>
+    <div class="actions"><button class="primary">Save</button></div>
+  </form>
+</section>
+
+<section class="card narrow">
+  <h3>Appearance</h3>
+  <p class="muted">Applies to the whole app on this browser.</p>
+  <form method="post" action="{{ url_for('charts.appearance') }}">
+    {{ token(csrf) }}
+    <input type="hidden" name="chart" value="{{ chart.id }}">
+    {% for name, label, current in [('theme', 'Theme', theme), ('layout', 'Position on screen', layout)] %}
+      <label>{{ label }}</label>
+      <div class="choices" role="group" aria-label="{{ label }}">
+        {% for key, text in appearance_options[name].items() %}
+          <button name="{{ name }}" value="{{ key }}" aria-pressed="{{ 'true' if current == key else 'false' }}">{{ text }}</button>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </form>
+</section>
+
+<section class="card narrow">
+  <h3>Backup</h3>
+  <p><a class="button" href="{{ url_for('charts.export', chart_id=chart.id, kind='json') }}">Download backup</a></p>
+  <h3>Delete</h3>
+  <form method="post" action="{{ url_for('charts.delete_chart', chart_id=chart.id) }}" data-confirm="Delete “{{ chart.name }}” and everything in it? This cannot be undone.">
+    {{ token(csrf) }}<button class="danger">Delete this chart</button>
+  </form>
+</section>
+{% endblock %}

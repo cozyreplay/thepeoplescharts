@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}History · {% endblock %}
+{% block content %}
+{% if steps %}
+<div class="toolbar">
+  <input type="search" data-filter="#history-table" placeholder="Filter  ( / )" aria-label="Filter history">
+</div>
+<div class="scroll">
+  <table id="history-table">
+    <thead>
+      <tr>
+        <th>Item</th><th class="num">Peak</th><th class="num">Run</th>
+        {% for step in steps %}<th class="num">{{ step.edition.label }}</th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in table %}
+      <tr>
+        <td><a href="{{ url_for('charts.item', chart_id=chart.id, item_id=row.item.id) }}">{{ row.item.title }}</a> <span class="muted">{{ row.item.creator }}</span></td>
+        <td class="num">{{ row.peak }}</td>
+        <td class="num">{{ row.run }}</td>
+        {% for rank in row.ranks %}
+        <td class="num {{ 'first' if rank == 1 else 'top' if rank and rank <= 10 else '' }}">{{ rank or '·' }}</td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty"><p>History appears once an edition has lists.</p></div>
+{% endif %}
+{% endblock %}

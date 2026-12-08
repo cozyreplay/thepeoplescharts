@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "macros.html" import token %}
+{% block content %}
+<h1>Overview</h1>
+
+<div class="split">
+  <section class="card">
+    <h2>New chart</h2>
+    <form method="post" action="{{ url_for('charts.create_chart') }}" class="inline">
+      {{ token(csrf) }}
+      <input name="name" required maxlength="120" placeholder="e.g. Best albums of the week" aria-label="Chart name">
+      <button class="primary">Create</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>Restore a backup</h2>
+    <form method="post" action="{{ url_for('charts.restore') }}" enctype="multipart/form-data" class="inline">
+      {{ token(csrf) }}
+      <input type="file" name="backup" accept=".json" required aria-label="Backup file">
+      <button>Restore</button>
+    </form>
+  </section>
+</div>
+
+{% if charts %}
+<table>
+  <thead><tr><th>Chart</th><th class="num">Editions</th><th class="num">Lists</th><th>Created</th></tr></thead>
+  <tbody>
+    {% for c in charts %}
+    <tr>
+      <td><a href="{{ url_for('charts.chart', chart_id=c.id) }}"><strong>{{ c.name }}</strong></a></td>
+      <td class="num">{{ c.editions }}</td>
+      <td class="num">{{ c.lists }}</td>
+      <td class="muted">{{ c.created[:10] }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No charts yet. Create one, then paste lists or import files. Several lists become one ranked chart.</p>
+{% endif %}
+{% endblock %}

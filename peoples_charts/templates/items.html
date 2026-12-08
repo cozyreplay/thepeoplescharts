@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "macros.html" import token %}
+{% block title %}Items · {% endblock %}
+{% block content %}
+<div class="toolbar">
+  <form method="get" class="inline">
+    <input type="search" name="q" value="{{ query }}" placeholder="Search all spellings  ( / )" aria-label="Search items">
+    <button>Search</button>
+  </form>
+  <span class="spacer"></span>
+  <span class="muted">{{ plural(shown|length, 'item') }}</span>
+</div>
+
+<form method="post" action="{{ url_for('charts.merge_items', chart_id=chart.id) }}">
+  {{ token(csrf) }}
+  <input type="hidden" name="q" value="{{ query }}">
+  <table>
+    <thead><tr><th></th><th>Item</th><th>Creator</th><th class="num">Spellings</th><th class="num">Appearances</th></tr></thead>
+    <tbody>
+      {% for item in shown[:500] %}
+      <tr>
+        <td><input type="checkbox" name="item" value="{{ item.id }}" aria-label="Select {{ item.title }}"></td>
+        <td><a href="{{ url_for('charts.item', chart_id=chart.id, item_id=item.id) }}">{{ item.title }}</a></td>
+        <td>{{ item.creator }}</td>
+        <td class="num">{{ item.aliases|length }}</td>
+        <td class="num">{{ item.count }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="muted">No items found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if shown|length > 500 %}<p class="muted">Showing the first 500. Search to narrow down.</p>{% endif %}
+  <div class="sticky"><button class="primary" data-needs-two disabled>Merge selected</button></div>
+</form>
+{% endblock %}

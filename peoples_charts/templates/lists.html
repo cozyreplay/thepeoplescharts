@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "macros.html" import token, edition_picker %}
+{% block title %}Lists · {% endblock %}
+{% block content %}
+{{ edition_picker(chart, editions, edition, 'charts.lists') }}
+
+<div class="split wide-right">
+  <section>
+    <div class="card">
+      <h2>Lists in {{ edition.label }}</h2>
+      {% if rows %}
+      <table>
+        <tbody>
+          {% for row in rows %}
+          <tr {% if editing and editing.id == row.id %}class="selected"{% endif %}>
+            <td><a href="{{ url_for('charts.lists', chart_id=chart.id, edition=edition.id, list=row.id) }}">{{ row.name }}</a></td>
+            <td class="num muted">{{ row.size }}</td>
+            <td class="num">
+              <form method="post" action="{{ url_for('charts.delete_list', chart_id=chart.id, list_id=row.id) }}" data-confirm="Remove the list “{{ row.name }}”?">
+                {{ token(csrf) }}<button class="link danger">Remove</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="muted">None yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2>Editions</h2>
+      <form method="post" action="{{ url_for('charts.create_edition', chart_id=chart.id) }}" class="inline">
+        {{ token(csrf) }}
+        <input name="label" maxlength="80" placeholder="Next week, month, season…" aria-label="New edition name">
+        <button>Add edition</button>
+      </form>
+      <form method="post" action="{{ url_for('charts.change_edition', chart_id=chart.id, edition_id=edition.id) }}" class="inline">
+        {{ token(csrf) }}
+        <input name="label" value="{{ edition.label }}" maxlength="80" aria-label="Name of this edition">
+        <button name="action" value="rename">Rename</button>
+      </form>
+      {% if editions|length > 1 %}
+      <form method="post" action="{{ url_for('charts.change_edition', chart_id=chart.id, edition_id=edition.id) }}" data-confirm="Delete “{{ edition.label }}” and its lists?">
+        {{ token(csrf) }}<button class="link danger" name="action" value="delete">Delete this edition</button>
+      </form>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>{{ 'Edit ' ~ editing.name if editing else 'Add lists' }}</h2>
+    <form method="post" action="{{ url_for('charts.save_list', chart_id=chart.id) }}" enctype="multipart/form-data">
+      {{ token(csrf) }}
+      <input type="hidden" name="edition" value="{{ edition.id }}">
+      {% if editing %}<input type="hidden" name="list" value="{{ editing.id }}">{% endif %}
+      <label for="name">Name of the list</label>
+      <input id="name" name="name" maxlength="80" value="{{ editing.name if editing else '' }}" placeholder="Who or where it came from">
+      <label for="text">Best first, one per line <span class="muted">· “Title - Creator” · Ctrl+Enter saves</span></label>
+      <textarea id="text" name="text" rows="16" spellcheck="false" data-submit-key>{{ text }}</textarea>
+      {% if not editing %}
+      <label for="files">Or import files <span class="muted">· text, CSV, TSV or JSON; drop them on the box</span></label>
+      <input id="files" class="drop" type="file" name="files" multiple accept=".txt,.csv,.tsv,.json">
+      {% endif %}
+      <div class="actions">
+        <button class="primary">{{ 'Save changes' if editing else 'Add' }}</button>
+        {% if editing %}<a class="button" href="{{ url_for('charts.lists', chart_id=chart.id, edition=edition.id) }}">Cancel</a>{% endif %}
+      </div>
+    </form>
+    {% if not editing %}
+    <details>
+      <summary>File columns</summary>
+      <p class="muted">CSV and JSON may include <code>title</code>, <code>creator</code> (or artist, author), <code>rank</code>, <code>list</code> (or platform), <code>edition</code> (or week) and <code>isrc</code> / <code>isbn</code>. Files naming several lists or weeks are split automatically. Re-importing a list with the same name replaces it.</p>
+    </details>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

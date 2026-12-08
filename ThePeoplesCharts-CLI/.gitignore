@@ -1,0 +1,6 @@
+# your duplicate decisions: personal, not part of the project
+decisions.json
+
+__pycache__/
+*.pyc
+.venv/

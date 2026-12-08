@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "macros.html" import token %}
+{% block title %}{{ item.title }} · {% endblock %}
+{% block content %}
+<p><a href="{{ url_for('charts.item_list', chart_id=chart.id) }}">← All items</a></p>
+<div class="item big">
+  {% if item.image %}<img src="{{ item.image }}" alt="">{% endif %}
+  <div><h2>{{ item.title }}</h2><span class="muted">{{ item.creator }}</span></div>
+</div>
+
+<div class="split">
+  <section class="card">
+    <h3>Display name</h3>
+    <form method="post">
+      {{ token(csrf) }}
+      <label for="title">Title <span class="muted">· leave empty to use the most common spelling</span></label>
+      <input id="title" name="title" value="{{ item.title }}" maxlength="200">
+      <label for="creator">Creator</label>
+      <input id="creator" name="creator" value="{{ item.creator }}" maxlength="200">
+      <div class="actions"><button class="primary" name="action" value="rename">Save</button></div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h3>Spellings counted as this item</h3>
+    <table>
+      <tbody>
+        {% for alias in item.aliases %}
+        <tr>
+          <td>{{ alias.title }}{% if alias.creator %} <span class="muted">· {{ alias.creator }}</span>{% endif %}</td>
+          <td class="num">
+            {% if item.aliases|length > 1 %}
+            <form method="post">
+              {{ token(csrf) }}<input type="hidden" name="alias" value="{{ alias.id }}">
+              <button class="link" name="action" value="split">Split off</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<h3>History</h3>
+<table>
+  <thead><tr><th>Edition</th><th class="num">Position</th><th>Move</th><th>On lists</th></tr></thead>
+  <tbody>
+    {% for step in history %}
+    <tr>
+      <td><a href="{{ url_for('charts.chart', chart_id=chart.id, edition=step.edition.id) }}">{{ step.edition.label }}</a></td>
+      {% if step.row %}
+      <td class="num rank">{{ step.row.rank }}</td>
+      <td class="move {{ step.row.movement }}">{{ movement_text(step.row) }}</td>
+      <td class="muted">{% for name, rank in step.row.ranks %}{{ name }} #{{ rank }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+      {% else %}
+      <td class="num muted">–</td><td></td><td class="muted">Not on the chart</td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

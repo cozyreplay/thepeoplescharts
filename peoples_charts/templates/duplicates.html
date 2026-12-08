@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "macros.html" import token %}
+{% block title %}Duplicates · {% endblock %}
+{% block content %}
+{% set strong = queue|selectattr('confidence', 'ge', threshold)|list %}
+<div class="toolbar">
+  <div>
+    <h2>{{ plural(queue|length, 'pair') }} to review</h2>
+    <p class="muted">Keys: <kbd>M</kbd> merge · <kbd>D</kbd> different · <kbd>S</kbd> swap which name is kept · <kbd>J</kbd>/<kbd>K</kbd> move</p>
+  </div>
+  <span class="spacer"></span>
+  {% if strong %}
+  <form method="post" data-confirm="Merge every pair rated {{ threshold }}% or higher? Each merge can be undone.">
+    {{ token(csrf) }}
+    <button name="action" value="bulk">Merge all {{ threshold }}%+ ({{ strong|length }})</button>
+  </form>
+  {% endif %}
+</div>
+
+<div id="queue">
+  {% for pair in queue[:50] %}
+  <form method="post" class="pair card">
+    {{ token(csrf) }}
+    <input type="hidden" name="keep" value="{{ pair.a.id }}">
+    <input type="hidden" name="other" value="{{ pair.b.id }}">
+    <div class="confidence" title="How likely these are the same">
+      <strong>{{ pair.confidence }}%</strong>
+      <meter min="0" max="100" value="{{ pair.confidence }}"></meter>
+      <span class="muted">{{ pair.reason }}</span>
+    </div>
+    <div class="sides">
+      {% for side, item in [('Keep this name', pair.a), ('Merge into it', pair.b)] %}
+      <div class="side">
+        <span class="muted">{{ side }}</span>
+        <a href="{{ url_for('charts.item', chart_id=chart.id, item_id=item.id) }}">{{ item.title }}</a>
+        <span>{{ item.creator or '—' }}</span>
+        <span class="muted">on {{ plural(item.lists|length, 'list') }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="actions">
+      <button class="primary" name="action" value="merge">Merge</button>
+      <button name="action" value="different">Different</button>
+      <button type="button" class="link" data-swap>Swap</button>
+    </div>
+  </form>
+  {% else %}
+  <div class="empty"><p>Nothing to review. New possibilities appear here after you import lists.</p></div>
+  {% endfor %}
+</div>
+{% if queue|length > 50 %}<p class="muted">Showing the 50 most likely. More appear as you decide.</p>{% endif %}
+
+{% if log %}
+<h2>Recent merges</h2>
+<table>
+  <tbody>
+    {% for entry in log %}
+    <tr>
+      <td>{{ entry.summary }}</td>
+      <td class="muted">{{ entry.created }} UTC</td>
+      <td class="num">
+        <form method="post">
+          {{ token(csrf) }}<input type="hidden" name="log" value="{{ entry.id }}">
+          <button class="link" name="action" value="undo">Undo</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

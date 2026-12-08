@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"{% if theme != 'system' %} data-theme="{{ theme }}"{% endif %} data-layout="{{ layout }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf" content="{{ csrf }}">
+  <title>{% block title %}{% endblock %}The People's Charts</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('charts.home') }}">The People’s Charts</a>
+    <nav aria-label="Charts">
+      <a href="{{ url_for('charts.home') }}" {% if not chart %}aria-current="page"{% endif %}>Overview</a>
+      {% if all_charts %}<p class="nav-heading">Charts</p>{% endif %}
+      {% for c in all_charts %}
+        <a href="{{ url_for('charts.chart', chart_id=c.id) }}" {% if chart and chart.id == c.id %}aria-current="page"{% endif %}>{{ c.name }}</a>
+      {% endfor %}
+    </nav>
+  </aside>
+
+  <div class="content">
+    {% if chart %}
+    <header class="chart-header">
+      <h1>{{ chart.name }}</h1>
+      <nav class="tabs" aria-label="Chart sections">
+        {% for key, endpoint, label in [
+            ('chart', 'charts.chart', 'Chart'), ('lists', 'charts.lists', 'Lists'),
+            ('duplicates', 'charts.duplicates', 'Duplicates'), ('items', 'charts.item_list', 'Items'),
+            ('history', 'charts.history', 'History'), ('settings', 'charts.settings', 'Settings')] %}
+          <a href="{{ url_for(endpoint, chart_id=chart.id) }}" {% if tab == key %}aria-current="page"{% endif %}>
+            {{ label }}{% if key == 'duplicates' and queue %} <span class="badge">{{ queue|length }}</span>{% endif %}
+          </a>
+        {% endfor %}
+      </nav>
+    </header>
+    {% endif %}
+
+    <main>
+      {% for category, message in get_flashed_messages(with_categories=true) %}
+        <p class="flash {{ category }}" role="status">{{ message }}</p>
+      {% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

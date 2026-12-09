@@ -23,21 +23,44 @@ Prefer the terminal? See [The People's Charts CLI](ThePeoplesCharts-CLI/).
 | **Settings** | **Overview** |
 | ![Settings for scoring, chart length, pictures, theme and layout](screenshots/Screenshot%202026-12-08%20161256.png) | ![Overview page for creating a chart or restoring a backup](screenshots/Screenshot%202026-12-08%20161112.png) |
 
-## Run it
+## Install and run
 
-Needs Python 3.10 or newer and a current browser (2024 or later).
+Needs [Python 3.10 or newer](https://www.python.org/downloads/) and a current browser (2024 or later). The first start needs an internet connection to install Flask.
 
-Download or clone this project, open a terminal in its folder, then:
+### Get the files
+
+- **Packaged ZIP:** if you have `ThePeoplesCharts.zip`, extract it and open the `ThePeoplesCharts` folder.
+- **From GitHub:** press **Code**, then **Download ZIP**, extract it and open the folder. Or clone the project.
+
+Extract the ZIP before starting: the scripts do not work from inside it.
+
+### Windows: `start.bat`
+
+Double-click `start.bat`. If Windows shows a security warning for the downloaded file, choose to run it (**More info**, then **Run anyway**). When installing Python, tick **Add python.exe to PATH**.
+
+### macOS and Linux: `start.sh`
+
+Open a terminal in the folder and run:
+
+```bash
+bash start.sh
+```
+
+On Debian or Ubuntu you may first need `sudo apt install python3-venv`.
+
+The first start creates a `.venv` folder and installs what is needed; later starts are quicker. Your browser opens at <http://127.0.0.1:5000>. Keep the window open while you use the app, and press Ctrl+C to stop it.
+
+Options work with both scripts, for example `start.bat --port 5001` or `bash start.sh --port 5001`. The others are `--data <folder>` and `--no-browser`.
+
+### By hand
 
 ```bash
 python -m venv .venv
-# Windows:        .venv\Scripts\activate
+# Windows:        .venv\Scriptsctivate
 # macOS / Linux:  source .venv/bin/activate
 pip install -r requirements.txt
 python run.py
 ```
-
-Your browser opens at <http://127.0.0.1:5000>. Options: `--port`, `--data <folder>`, `--no-browser`.
 
 ## Use it
 

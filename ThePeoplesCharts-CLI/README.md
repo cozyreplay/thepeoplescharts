@@ -17,7 +17,24 @@ Combine many ranked lists into one chart, without duplicates, right in your term
 
 ## Run it
 
-Needs Python 3.10 or newer. Open a terminal in this folder, then:
+Needs [Python 3.10 or newer](https://www.python.org/downloads/). There is nothing else to install.
+
+### From the latest release
+
+1. Download `ThePeoplesCharts-CLI.zip` from the [latest release](https://github.com/cozyreplay/thepeoplescharts/releases/latest) (under **Assets**).
+2. Extract it and open the `ThePeoplesCharts-CLI` folder.
+3. Open a terminal in that folder and run:
+
+   ```bash
+   # Windows
+   python charts.py
+   # macOS / Linux
+   python3 charts.py
+   ```
+
+### From a copy of the project
+
+Open a terminal in this folder, then:
 
 ```bash
 python charts.py

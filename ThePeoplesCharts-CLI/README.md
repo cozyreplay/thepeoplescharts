@@ -7,7 +7,7 @@
 
 <h1 align="center">The People's Charts CLI</h1>
 
-Combine many ranked lists into one chart, without duplicates, right in your terminal. This is the chart and dedupe system on its own: no web interface and nothing to install.
+Version 2.0. Combine many ranked lists into one chart, without duplicates, right in your terminal. Install it as the `peopleschart` command on Windows, macOS or Linux, or run it as a script without installing anything.
 
 ## Screenshots
 
@@ -15,29 +15,39 @@ Combine many ranked lists into one chart, without duplicates, right in your term
 | :---: | :---: |
 | ![Start screen offering chart files or typed text](screenshots/Screenshot%202026-12-08%20162402.png) | ![Prompts asking how many chart files there are and where the first one is](screenshots/Screenshot%202026-12-08%20162414.png) |
 
-## Run it
+## Get it
 
-Needs [Python 3.10 or newer](https://www.python.org/downloads/). There is nothing else to install.
+Needs [Python 3.10 or newer](https://www.python.org/downloads/). Download `ThePeoplesCharts-CLI.zip` from the [latest release](https://github.com/cozyreplay/thepeoplescharts/releases/latest) (under **Assets**), extract it and open the `ThePeoplesCharts-CLI` folder.
 
-### From the latest release
+### Install it (recommended)
 
-1. Download `ThePeoplesCharts-CLI.zip` from the [latest release](https://github.com/cozyreplay/thepeoplescharts/releases/latest) (under **Assets**).
-2. Extract it and open the `ThePeoplesCharts-CLI` folder.
-3. Open a terminal in that folder and run:
+**Windows:** double-click `install.cmd`.
 
-   ```bash
-   # Windows
-   python charts.py
-   # macOS / Linux
-   python3 charts.py
-   ```
-
-### From a copy of the project
-
-Open a terminal in this folder, then:
+**macOS and Linux:** open a terminal in the folder and run:
 
 ```bash
+bash install.sh
+```
+
+Then open a new terminal and type, from any folder:
+
+```bash
+peopleschart
+```
+
+The installer only changes your own user account: no administrator rights needed. You can delete the downloaded folder afterwards.
+
+- **Update:** download the newer ZIP and run the installer again.
+- **Check the version:** `peopleschart --version`
+- **Remove:** `install.cmd -Uninstall` on Windows, `bash install.sh --uninstall` elsewhere.
+
+### Or run it without installing
+
+```bash
+# Windows
 python charts.py
+# macOS / Linux
+python3 charts.py
 ```
 
 ## How it goes

@@ -45,5 +45,16 @@
       {% block content %}{% endblock %}
     </main>
   </div>
+
+  <dialog class="glass" id="update-dialog" aria-labelledby="update-title" aria-describedby="update-text">
+    <div class="glass-icon" aria-hidden="true">↓</div>
+    <h2 id="update-title"></h2>
+    <p id="update-text" role="status"></p>
+    <div class="glass-notes" id="update-notes" tabindex="0"></div>
+    <div class="glass-actions">
+      <button type="button" id="update-later">Later</button>
+      <button type="button" id="update-install" class="prominent">Install</button>
+    </div>
+  </dialog>
 </body>
 </html>

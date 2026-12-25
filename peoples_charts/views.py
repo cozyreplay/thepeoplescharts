@@ -11,6 +11,7 @@ from flask import (Blueprint, Response, abort, current_app, flash, g, jsonify, r
 from . import db as database
 from . import dedupe, pictures, ranking, store
 from .textparse import clean, parse_input, to_lines
+from .updater import UpdateError
 
 bp = Blueprint("charts", __name__)
 BULK_THRESHOLD = 90
@@ -66,7 +67,27 @@ def navigation():
         "all_charts": db().execute("SELECT id, name FROM charts ORDER BY name COLLATE NOCASE").fetchall(),
         "movement_text": ranking.movement_text,
         "plural": plural,
+        "version": current_app.extensions["updater"].current,
     }
+
+
+# ------------------------------------------------------------------ updates
+
+@bp.get("/update/status")
+def update_status():
+    """Automatic checks can be turned off; the button in Settings (force) always works."""
+    force = request.args.get("force") == "1"
+    if not force and not current_app.config["CHECK_UPDATES"]:
+        return jsonify(available=False)
+    return jsonify(current_app.extensions["updater"].status(force))
+
+
+@bp.post("/update/install")
+def update_install():
+    try:
+        return jsonify(installed=current_app.extensions["updater"].install())
+    except UpdateError as error:
+        return jsonify(error=str(error)), 409
 
 
 # ------------------------------------------------------------------ home and charts

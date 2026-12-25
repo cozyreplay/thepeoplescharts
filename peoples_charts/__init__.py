@@ -6,10 +6,14 @@ from pathlib import Path
 from flask import Flask, abort, g, request, session
 
 from . import db as database
+from .updater import Updater
+
+__version__ = "1.1.0"
 
 
-def create_app(data_dir=None):
-    data_dir = Path(data_dir or Path(__file__).resolve().parent.parent / "data")
+def create_app(data_dir=None, check_updates=True):
+    root = Path(__file__).resolve().parent.parent
+    data_dir = Path(data_dir or root / "data")
     data_dir.mkdir(parents=True, exist_ok=True)
 
     key_file = data_dir / "secret_key"
@@ -25,6 +29,8 @@ def create_app(data_dir=None):
         SESSION_COOKIE_SAMESITE="Strict",
     )
     database.init(app.config["DATABASE"])
+    app.config["CHECK_UPDATES"] = check_updates
+    app.extensions["updater"] = Updater(__version__, root)
 
     @app.before_request
     def protect():

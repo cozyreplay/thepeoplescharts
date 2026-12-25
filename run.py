@@ -12,9 +12,10 @@ def main():
     parser.add_argument("--port", type=int, default=5000)
     parser.add_argument("--data", help="folder for the database (default: ./data)")
     parser.add_argument("--no-browser", action="store_true", help="do not open a browser window")
+    parser.add_argument("--no-update-check", action="store_true", help="do not look for updates on start")
     args = parser.parse_args()
 
-    app = create_app(args.data)
+    app = create_app(args.data, check_updates=not args.no_update_check)
     address = f"http://127.0.0.1:{args.port}"
     print(f"The People's Charts is running at {address}  (Ctrl+C to stop)")
     if not args.no_browser:

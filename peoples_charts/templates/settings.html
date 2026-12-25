@@ -41,6 +41,16 @@
 </section>
 
 <section class="card narrow">
+  <h3>Updates</h3>
+  <p class="muted">You have version {{ version }}. New versions come from GitHub.</p>
+  <div class="actions">
+    <button type="button" id="update-check">Check for updates</button>
+    <button type="button" id="update-example">Show example popup</button>
+  </div>
+  <p class="muted" id="update-result" role="status"></p>
+</section>
+
+<section class="card narrow">
   <h3>Backup</h3>
   <p><a class="button" href="{{ url_for('charts.export', chart_id=chart.id, kind='json') }}">Download backup</a></p>
   <h3>Delete</h3>

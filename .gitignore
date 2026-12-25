@@ -4,3 +4,6 @@ data/
 __pycache__/
 *.pyc
 .venv/
+
+# built by make_release.py
+dist/

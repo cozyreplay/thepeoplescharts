@@ -8,6 +8,7 @@ import shutil
 import sys
 from pathlib import Path
 
+from . import __version__
 from .ranking import SCORING
 from .session import CONFIDENT, Session
 from .textparse import parse_input
@@ -357,6 +358,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Combine ranked lists into one chart, without duplicates.")
     parser.add_argument("--decisions", default="decisions.json",
                         help="where your duplicate decisions are remembered (default: %(default)s)")
+    parser.add_argument("--version", action="version", version=f"The People's Charts CLI {__version__}")
     args = parser.parse_args(argv)
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -367,7 +369,7 @@ def main(argv=None):
     except ValueError as error:
         print(error)
         return 1
-    print("The People's Charts")
+    print(f"The People's Charts CLI {__version__}")
     if session.decisions:
         print(f"Remembering {plural(len(session.decisions), 'duplicate decision')} from {args.decisions}")
     try:

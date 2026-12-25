@@ -67,7 +67,7 @@ pairs.forEach((pair, index) => {
 highlight(0);
 
 document.addEventListener("keydown", (event) => {
-  if (event.ctrlKey || event.metaKey || event.altKey || typing(event.target)) return;
+  if (event.ctrlKey || event.metaKey || event.altKey || typing(event.target) || $("dialog[open]")) return;
   const key = event.key.toLowerCase();
   if (key === "/") {
     const search = $("input[type=search]");
@@ -197,4 +197,131 @@ if (imageButton) {
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   });
+}
+
+// Updates: a popup when GitHub has a newer release, and the buttons in Settings.
+const updateDialog = $("#update-dialog");
+if (updateDialog) {
+  const install = $("#update-install");
+  const later = $("#update-later");
+  const DAY = 24 * 60 * 60 * 1000;
+  let shown = null;    // what the popup is about
+  let working = false;
+
+  const say = (title, text) => {
+    $("#update-title").textContent = title;
+    $("#update-text").textContent = text;
+  };
+
+  // Storage can be unavailable (private windows); then "Later" only lasts for this page.
+  const snoozed = (version) => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("update-later"));
+      return saved.version === version && Date.now() < saved.until;
+    } catch {
+      return false;
+    }
+  };
+
+  const show = (info) => {
+    shown = info;
+    say("Update available",
+      `Version ${info.latest} is ready. You have ${info.current}.${info.blocked ? ` ${info.blocked}` : ""}`);
+    $("#update-notes").textContent = info.notes;
+    $("#update-notes").hidden = !info.notes;
+    install.hidden = Boolean(info.blocked);
+    install.disabled = false;
+    install.textContent = "Install";
+    later.disabled = false;
+    later.textContent = "Later";
+    if (!updateDialog.open) updateDialog.showModal();
+  };
+
+  const check = async (force) => {
+    const response = await fetch(`/update/status${force ? "?force=1" : ""}`, { cache: "no-store" });
+    return response.json();
+  };
+
+  const snooze = () => {
+    if (!shown || shown.example || shown.done) return;
+    try {
+      localStorage.setItem("update-later", JSON.stringify({ version: shown.latest, until: Date.now() + DAY }));
+    } catch { /* see snoozed() */ }
+  };
+
+  later.addEventListener("click", () => {
+    snooze();
+    updateDialog.close();
+  });
+
+  // The Escape key counts as "Later", except while files are being written.
+  updateDialog.addEventListener("cancel", (event) => {
+    if (working) event.preventDefault();
+    else snooze();
+  });
+
+  install.addEventListener("click", async () => {
+    if (shown.example) {
+      say("This is an example", "A real update would download from GitHub and install now. Nothing was changed.");
+      $("#update-notes").hidden = true;
+      install.hidden = true;
+      later.textContent = "Close";
+      return;
+    }
+    working = true;
+    install.disabled = later.disabled = true;
+    install.textContent = "Installing…";
+    let data;
+    try {
+      const response = await fetch("/update/install", {
+        method: "POST",
+        headers: { "X-CSRF-Token": $("meta[name=csrf]").content },
+      });
+      data = await response.json();
+    } catch {
+      data = { error: "The update could not be installed. Check that the app is still running and try again." };
+    }
+    working = false;
+    later.disabled = false;
+    later.textContent = "Close";
+    $("#update-notes").hidden = true;
+    if (data.error) {
+      say("Update failed", data.error);
+      install.disabled = false;
+      install.textContent = "Try again";
+    } else {
+      shown.done = true;
+      install.hidden = true;
+      say("Update installed", `Close the app window (or press Ctrl+C) and start it again to use ${data.installed}.`);
+    }
+  });
+
+  $("#update-check")?.addEventListener("click", async (event) => {
+    const result = $("#update-result");
+    event.target.disabled = true;
+    result.textContent = "Checking…";
+    try {
+      const info = await check(true);
+      if (info.error) result.textContent = info.error;
+      else if (info.installed && !info.available) result.textContent = `Restart the app to use ${info.installed}.`;
+      else if (info.available) {
+        result.textContent = `Version ${info.latest} is available.`;
+        show(info);
+      } else result.textContent = "You are up to date.";
+    } catch {
+      result.textContent = "Could not reach the app. Is it still running?";
+    }
+    event.target.disabled = false;
+  });
+
+  $("#update-example")?.addEventListener("click", () => show({
+    example: true,
+    current: "1.1.0",
+    latest: "9.9.9",
+    notes: "This is what an update looks like.\n• Release notes from GitHub appear here",
+  }));
+
+  check(false)
+    .then((info) => { if (info.available && !snoozed(info.latest)) show(info); })
+    .catch(() => {}); // never bother anyone about a failed background check
 }

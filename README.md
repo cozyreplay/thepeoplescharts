@@ -62,6 +62,14 @@ pip install -r requirements.txt
 python run.py
 ```
 
+## Updates
+
+On start, the app asks GitHub whether there is a newer release. If there is, a popup offers **Install** or **Later** (Later hides it for a day). You can also press **Check for updates** in a chart's **Settings**, or **Show example popup** to see what it looks like.
+
+Installing downloads the release ZIP, checks it against GitHub's checksum and replaces the program files. Your `data` folder is not touched. Close the app and start it again to finish.
+
+Start with `--no-update-check` to stop the automatic check. A git checkout is not updated this way: use `git pull`.
+
 ## Use it
 
 | Page | What you do there |
@@ -131,6 +139,15 @@ python -m unittest discover tests
 | `peoples_charts/ranking.py` | Scoring and history |
 | `peoples_charts/store.py` | Imports and backups |
 | `peoples_charts/views.py` | Web pages |
+| `peoples_charts/updater.py` | Checking for and installing updates |
+
+### Publish a release
+
+1. Set `__version__` in `peoples_charts/__init__.py` (and in `ThePeoplesCharts-CLI/peopleschart/__init__.py` if the CLI changed).
+2. Run `python make_release.py`.
+3. On GitHub, create a release tagged `v` plus the app version (for example `v1.1`) and attach both ZIPs from `dist/`.
+
+The updater looks for the attached `ThePeoplesCharts.zip`, so keep that name. The release description is shown in the popup.
 
 
 Security problems: see [SECURITY.md](SECURITY.md).

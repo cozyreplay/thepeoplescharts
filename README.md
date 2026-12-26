@@ -21,7 +21,7 @@ Prefer the terminal? See [The People's Charts CLI](ThePeoplesCharts-CLI/).
 | **History** | **Item page** |
 | ![History table of every item's position](screenshots/Screenshot%202026-12-08%20161315.png) | ![Item page with display name, spellings and history](screenshots/Screenshot%202026-12-08%20161401.png) |
 | **Settings** | **Overview** |
-| ![Settings for scoring, chart length, pictures, theme and layout](screenshots/Screenshot%202026-12-08%20161256.png) | ![Overview page for creating a chart or restoring a backup](screenshots/Screenshot%202026-12-08%20161112.png) |
+| ![Settings for scoring, chart length, pictures, theme and layout](screenshots/Screenshot_20261225_190229.png) | ![Overview page for creating a chart or restoring a backup](screenshots/Screenshot%202026-12-08%20161112.png) |
 
 ## Install and run
 
